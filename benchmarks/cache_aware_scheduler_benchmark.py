@@ -69,8 +69,7 @@ def build_prompt(workload: str, index: int) -> str:
             "a short diagnosis, key evidence, and one concrete next step. "
         )
         return (
-            shared
-            + f"User: Request {index} asks about a scheduler trace. "
+            shared + f"User: Request {index} asks about a scheduler trace. "
             "Explain whether queueing or compute dominates."
         )
     if workload == "rag_shared_document":
@@ -149,15 +148,14 @@ async def run_once(args: argparse.Namespace, scheduler_mode: str) -> dict[str, A
     semaphore = asyncio.Semaphore(args.concurrency)
 
     async def bounded_request(prompt: str) -> RequestResult:
-        async with semaphore:
-            async with aiohttp.ClientSession() as session:
-                return await send_completion(
-                    session,
-                    args.base_url,
-                    args.model,
-                    prompt,
-                    args.max_tokens,
-                )
+        async with semaphore, aiohttp.ClientSession() as session:
+            return await send_completion(
+                session,
+                args.base_url,
+                args.model,
+                prompt,
+                args.max_tokens,
+            )
 
     start = time.perf_counter()
     results = await asyncio.gather(*(bounded_request(prompt) for prompt in prompts))

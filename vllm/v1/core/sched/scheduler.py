@@ -195,9 +195,7 @@ class Scheduler(SchedulerInterface):
         # requests skipped in waiting flow due async deps or constraints.
         self.skipped_waiting = create_request_queue(self.policy)
         self.running: list[Request] = []
-        self.cache_aware_scheduler_config = (
-            self._load_cache_aware_scheduler_config()
-        )
+        self.cache_aware_scheduler_config = self._load_cache_aware_scheduler_config()
         self.cache_aware_reorder_count = 0
         self.cache_aware_scanned_reqs = 0
         self.cache_aware_promoted_reqs = 0
@@ -2130,8 +2128,7 @@ class Scheduler(SchedulerInterface):
         # states also keep the original skip/promotion semantics by staying out
         # of the cache-affinity scoring path.
         return (
-            request.status != RequestStatus.WAITING
-            or request.num_computed_tokens > 0
+            request.status != RequestStatus.WAITING or request.num_computed_tokens > 0
         )
 
     def _maybe_reorder_waiting_by_cache_affinity(self, timestamp: float) -> None:
